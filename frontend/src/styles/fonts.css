@@ -1,0 +1,81 @@
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-100Thin.woff2") format("woff2");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-200ExtraLight.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-300Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-400Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-500Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-600SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-700Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-800ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AtoZFont";
+  src: url("/fonts/AtoZFont-900Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "SuseongDotum";
+  src: url("/fonts/SuseongDotum.woff2") format("woff2"),
+    url("/fonts/SuseongDotum.woff") format("woff"),
+    url("/fonts/SuseongDotum.eot") format("embedded-opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

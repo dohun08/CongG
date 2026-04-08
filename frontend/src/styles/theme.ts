@@ -1,0 +1,76 @@
+export const theme = {
+  colors: {
+    bg: "var(--color-bg)",
+    surface: "var(--color-surface)",
+    surfaceAlt: "var(--color-surface-alt)",
+    border: "var(--color-border)",
+    text: "var(--color-text)",
+    textMuted: "var(--color-text-muted)",
+    primary: "var(--color-primary)",
+    primaryHover: "var(--color-primary-hover)",
+    primaryActive: "var(--color-primary-active)",
+    primaryContrast: "var(--color-primary-contrast)",
+    danger: "var(--color-danger)",
+    warning: "var(--color-warning)",
+    success: "var(--color-success)",
+  },
+  typography: {
+    fontFamilyBase: "var(--font-family-base)",
+    fontFamilyHeading: "var(--font-family-heading)",
+    size: {
+      xxs: "var(--font-size-2xs)",
+      xs: "var(--font-size-xs)",
+      sm: "var(--font-size-sm)",
+      md: "var(--font-size-md)",
+      lg: "var(--font-size-lg)",
+      xl: "var(--font-size-xl)",
+      xxl: "var(--font-size-2xl)",
+      xxxl: "var(--font-size-3xl)",
+      display: "var(--font-size-4xl)",
+    },
+    weight: {
+      regular: 400,
+      medium: 500,
+      semibold: 600,
+      bold: 700,
+    },
+    lineHeight: {
+      tight: 1.2,
+      normal: 1.5,
+      relaxed: 1.7,
+    },
+  },
+  spacing: {
+    1: "var(--space-1)",
+    2: "var(--space-2)",
+    3: "var(--space-3)",
+    4: "var(--space-4)",
+    5: "var(--space-5)",
+    6: "var(--space-6)",
+    8: "var(--space-8)",
+    10: "var(--space-10)",
+    12: "var(--space-12)",
+    16: "var(--space-16)",
+  },
+  radius: {
+    sm: "var(--radius-sm)",
+    md: "var(--radius-md)",
+    lg: "var(--radius-lg)",
+    xl: "var(--radius-xl)",
+    full: "var(--radius-full)",
+  },
+  shadow: {
+    sm: "var(--shadow-sm)",
+    md: "var(--shadow-md)",
+    lg: "var(--shadow-lg)",
+  },
+  layout: {
+    containerMaxWidth: "var(--container-max-width)",
+  },
+  transition: {
+    fast: "var(--transition-fast)",
+    normal: "var(--transition-normal)",
+  },
+} as const;
+
+export type AppTheme = typeof theme;
