@@ -71,10 +71,8 @@
 }
 
 @font-face {
-  font-family: "SuseongDotum";
-  src: url("/fonts/SuseongDotum.woff2") format("woff2"),
-    url("/fonts/SuseongDotum.woff") format("woff"),
-    url("/fonts/SuseongDotum.eot") format("embedded-opentype");
+  font-family: "SuseongHyejeong";
+  src: url("/fonts/SuseongHyejeong.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

@@ -24,12 +24,21 @@
   --color-primary-contrast: #ffffff;
   --color-focus: #2e5b91;
   --color-danger: #c53030;
+  --color-danger-hover: #ad2a2a;
+  --color-danger-active: #8f2222;
   --color-success: #2f855a;
   --color-warning: #b7791f;
+  --color-text-subtle: #858585;
+  --color-footer-bg: #efefef;
+  --color-footer-text: #bcbcbc;
+  --color-surface-soft: #f8fbff;
+  --color-border-soft: #d6deea;
+  --color-gauge-start: #fff29b;
+  --color-gauge-end: #fffad6;
 
   /* Typography */
   --font-family-base: "AtoZFont", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
-  --font-family-heading: "SuseongDotum", "AtoZFont", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --font-family-heading: "SuseongHyejeong", "AtoZFont", "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
   --font-size-2xs: 0.75rem;
   --font-size-xs: 0.8125rem;
   --font-size-sm: 0.875rem;

@@ -1,0 +1,128 @@
+import { useContext, useEffect, useRef, useState } from "react";
+import { GameTransitionContext } from "@/components/ui/game-transition/context";
+import {
+  INITIAL_BALANCE_STATE,
+  type PlayBalanceState,
+} from "@/constants/play-balance";
+import {
+  PLAY_POLICY_BACKGROUND_SRC,
+  PLAY_POLICY_AUDIO_SRC,
+  PLAY_POLICY_SCROLL_BOTTOM_SRC,
+  PLAY_POLICY_SCROLL_SRC,
+  PLAY_POLICY_TITLE_YEAR1,
+  PLAY_POLICY_YEAR1_ITEMS,
+  type PlayPolicyItem,
+} from "@/constants/play-policy";
+import * as S from "./style";
+
+const CARD_RISE_BASE_DELAY_MS = 160;
+const CARD_RISE_STAGGER_MS = 180;
+const STAMP_ASSET_SRC = "/assets/coating.svg";
+const STAMP_TRANSITION_DELAY_MS = 1000;
+
+export default function PlayPolicyPage() {
+  const { transitionTo } = useContext(GameTransitionContext);
+  const whooshTimeoutsRef = useRef<number[]>([]);
+  const whooshAudiosRef = useRef<HTMLAudioElement[]>([]);
+  const isLockedRef = useRef(false);
+  const [stampedIndex, setStampedIndex] = useState<number | null>(null);
+
+  const handleSelectPolicy = (policy: PlayPolicyItem, index: number) => {
+    if (isLockedRef.current) return;
+    isLockedRef.current = true;
+
+    const next: PlayBalanceState = {
+      ...INITIAL_BALANCE_STATE,
+      operatingProfit: INITIAL_BALANCE_STATE.operatingProfit + policy.effectOperating,
+      interestExpense: INITIAL_BALANCE_STATE.interestExpense + policy.effectInterest,
+      year1PolicyId: policy.id,
+      pendingOperatingSideEffect: policy.sideEffectOperating,
+      pendingInterestSideEffect: policy.sideEffectInterest,
+    };
+
+    setStampedIndex(index);
+
+    window.setTimeout(() => {
+      transitionTo("/play/water", { state: next });
+    }, STAMP_TRANSITION_DELAY_MS);
+  };
+
+  useEffect(() => {
+    const playWhoosh = () => {
+      const fx = new Audio(PLAY_POLICY_AUDIO_SRC);
+      fx.preload = "auto";
+      fx.currentTime = 0;
+      whooshAudiosRef.current.push(fx);
+      fx.play().catch(() => {});
+      fx.onended = () => {
+        whooshAudiosRef.current = whooshAudiosRef.current.filter((a) => a !== fx);
+      };
+    };
+
+    whooshTimeoutsRef.current = PLAY_POLICY_YEAR1_ITEMS.map((_, index) =>
+      window.setTimeout(playWhoosh, CARD_RISE_BASE_DELAY_MS + index * CARD_RISE_STAGGER_MS),
+    );
+
+    return () => {
+      whooshTimeoutsRef.current.forEach((id) => window.clearTimeout(id));
+      whooshTimeoutsRef.current = [];
+      whooshAudiosRef.current.forEach((a) => { a.pause(); a.currentTime = 0; });
+      whooshAudiosRef.current = [];
+    };
+  }, []);
+
+  return (
+    <S.Wrap $backgroundSrc={PLAY_POLICY_BACKGROUND_SRC}>
+      <S.Backdrop aria-hidden="true" />
+      <S.Title>{PLAY_POLICY_TITLE_YEAR1}</S.Title>
+
+      <S.CardRow>
+        {PLAY_POLICY_YEAR1_ITEMS.map((item, index) => (
+          <S.CardColumn
+            key={item.id}
+            $index={index}
+            role="button"
+            tabIndex={0}
+            onClick={() => handleSelectPolicy(item, index)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                handleSelectPolicy(item, index);
+              }
+            }}
+          >
+            <S.ScrollCard $index={index}>
+              <S.ScrollUnrollMask $index={index}>
+                <S.ScrollImage src={PLAY_POLICY_SCROLL_SRC} alt="정책 스크롤" />
+                <S.CardContentMask $index={index}>
+                  <S.CardContent>
+                    <S.CardTitle>{item.title}</S.CardTitle>
+                    <S.Description>
+                      {item.description.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </S.Description>
+                  </S.CardContent>
+                </S.CardContentMask>
+              </S.ScrollUnrollMask>
+
+              <S.ScrollBottomReveal $index={index}>
+                <S.ScrollBottomImage src={PLAY_POLICY_SCROLL_BOTTOM_SRC} alt="" aria-hidden="true" />
+              </S.ScrollBottomReveal>
+
+              {stampedIndex === index && (
+                <S.StampWrap>
+                  <S.StampRipple $delay={160} />
+                  <S.StampRipple $delay={300} />
+                  <S.StampImage src={STAMP_ASSET_SRC} alt="" aria-hidden="true" />
+                </S.StampWrap>
+              )}
+            </S.ScrollCard>
+
+            <S.EffectChip $index={index}>{item.effect}</S.EffectChip>
+          </S.CardColumn>
+        ))}
+      </S.CardRow>
+    </S.Wrap>
+  );
+}

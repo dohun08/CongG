@@ -1,4 +1,6 @@
 import styled from "@emotion/styled";
+import { mq } from "@/styles/media";
+import { Link } from "react-router-dom";
 
 export const HeaderRoot = styled.header`
   position: relative;
@@ -31,11 +33,11 @@ export const NavList = styled.ul`
   padding: 0;
   list-style: none;
 
-  @media (max-width: 1024px) {
+  ${mq.desktop} {
     gap: var(--space-8);
   }
 
-  @media (max-width: 768px) {
+  ${mq.mobile} {
     width: 100%;
     justify-content: space-between;
     gap: var(--space-4);
@@ -44,14 +46,14 @@ export const NavList = styled.ul`
 
 export const NavItem = styled.li``;
 
-export const NavLink = styled.a`
+export const NavLink = styled(Link)`
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: #000000;
+  color: var(--color-text);
   font-family: var(--font-family-base);
-  font-size: 22px;
+  font-size: 16px;
   font-weight: var(--font-weight-semibold);
   letter-spacing: -1px;
   line-height: 1;
@@ -67,11 +69,11 @@ export const NavLink = styled.a`
       brightness(94%) contrast(95%);
   }
 
-  @media (max-width: 1024px) {
+  ${mq.desktop} {
     font-size: 20px;
   }
 
-  @media (max-width: 768px) {
+  ${mq.mobile} {
     font-size: 16px;
     letter-spacing: -0.5px;
     gap: 8px;
@@ -85,7 +87,7 @@ export const Icon = styled.img<{ size: number }>`
   object-fit: contain;
   transition: filter var(--transition-fast);
 
-  @media (max-width: 768px) {
+  ${mq.mobile} {
     width: ${(props) => Math.max(20, props.size - 10)}px;
     height: ${(props) => Math.max(20, props.size - 10)}px;
   }

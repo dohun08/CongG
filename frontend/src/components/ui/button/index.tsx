@@ -6,6 +6,8 @@ interface ButtonProps {
   onClick?: (e?: MouseEvent<HTMLButtonElement>) => void;
   variant: "cancel" | "confirm" | "delete";
   width?: string;
+  height?: string;
+  fontFamily?: string;
   isLoading?: boolean;
 }
 
@@ -14,6 +16,8 @@ export default function Button({
   onClick,
   variant,
   width,
+  height,
+  fontFamily,
   isLoading = false,
 }: ButtonProps) {
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
@@ -27,9 +31,10 @@ export default function Button({
       onClick={handleClick}
       $variant={variant}
       $width={width}
+      $height={height}
       $disabled={isLoading}
       disabled={isLoading}
-      style={{ cursor: isLoading ? "not-allowed" : "pointer" }}
+      style={{ cursor: isLoading ? "not-allowed" : "pointer", fontFamily }}
     >
       <S.Name>{isLoading ? "로딩 중..." : text}</S.Name>
     </S.Container>

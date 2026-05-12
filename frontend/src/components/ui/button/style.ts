@@ -5,6 +5,7 @@ type Variant = "cancel" | "confirm" | "delete";
 interface ContainerProps {
   $variant: Variant;
   $width?: string;
+  $height?: string;
   $disabled?: boolean;
 }
 
@@ -25,17 +26,17 @@ const variantStyles = {
   },
   delete: {
     bg: "var(--color-danger)",
-    color: "#ffffff",
+    color: "var(--color-primary-contrast)",
     border: "var(--color-danger)",
-    hoverBg: "#ad2a2a",
-    activeBg: "#8f2222",
+    hoverBg: "var(--color-danger-hover)",
+    activeBg: "var(--color-danger-active)",
   },
 } as const;
 
 export const Container = styled.button<ContainerProps>`
   width: ${(props) => props.$width ?? "120px"};
   min-width: 96px;
-  height: 44px;
+  height: ${(props) => props.$height ?? "44px"};
   padding: 0 var(--space-4);
   border: 1px solid ${(props) => variantStyles[props.$variant].border};
   border-radius: var(--radius-md);
@@ -71,7 +72,7 @@ export const Container = styled.button<ContainerProps>`
 `;
 
 export const Name = styled.span`
-  font-family: var(--font-family-base);
+  font-family: inherit;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.2px;

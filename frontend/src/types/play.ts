@@ -1,0 +1,1 @@
+export type PlayStage = "video" | "story";
