@@ -84,3 +84,70 @@ export const VisualImage = styled.img`
     max-height: 420px;
   }
 `;
+
+export const ScorePanel = styled.div`
+  width: 348px;
+  height: 527px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid rgba(15, 23, 38, 0.08);
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+  padding: 32px;
+
+  ${mq.mobile} {
+    width: min(348px, 100%);
+    height: auto;
+    min-height: 320px;
+  }
+`;
+
+export const ScoreNumber = styled.div<{ $tone: "success" | "warning" | "danger" }>`
+  font-family: "AtoZFont", sans-serif;
+  font-size: 80px;
+  font-weight: 700;
+  line-height: 1;
+  color: ${({ $tone }) =>
+    $tone === "success" ? "var(--green-dark, #2f855a)"
+    : $tone === "warning" ? "var(--warning-dark, #b7791f)"
+    : "var(--danger-dark, #c53030)"};
+`;
+
+export const ScoreLabel = styled.div<{ $tone: "success" | "warning" | "danger" }>`
+  font-family: "AtoZFont", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: ${({ $tone }) =>
+    $tone === "success" ? "var(--green-dark, #2f855a)"
+    : $tone === "warning" ? "var(--warning-dark, #b7791f)"
+    : "var(--danger-dark, #c53030)"};
+`;
+
+export const ScoreBreakdown = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+`;
+
+export const BreakdownRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--color-text);
+  opacity: 0.8;
+`;
+
+export const BreakdownLabel = styled.span`
+  font-family: "AtoZFont", sans-serif;
+`;
+
+export const BreakdownValue = styled.span`
+  font-weight: 600;
+`;

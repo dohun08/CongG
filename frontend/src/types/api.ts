@@ -103,3 +103,54 @@ export interface LeaderboardEntry {
 export interface LeaderboardResponse {
   entries: LeaderboardEntry[];
 }
+
+// Company Search types
+export interface CompanySearchItem {
+  corpCode: string;
+  corpName: string;
+  stockCode: string;
+  logoUrl: string | null;
+}
+
+// Company Detail types
+export interface YearlyFinancialsData {
+  year: number;
+  operatingIncome: number;
+  interestExpense: number;
+  revenue: number;
+  currentAssets: number;
+  currentLiabilities: number;
+  icr: number;
+  operatingMarginPct: number;
+}
+
+export interface CompanyDetailApiResponse {
+  corpCode: string;
+  corpName: string;
+  logoUrl: string | null;
+  finalScore: number;
+  interestCoverageScore: number;
+  durationScore: number;
+  operatingMarginScore: number;
+  currentIcr: number;
+  operatingMarginPct: number;
+  consecutiveYearsUnder1: number;
+  yearlyData: YearlyFinancialsData[];
+}
+
+// Diagnosis (수동 계산) types
+export interface DiagnosisRequest {
+  operatingIncome: number;
+  interestExpense: number;
+  revenue: number;
+}
+
+export interface ZombieScoreResult {
+  finalScore: number;
+  interestCoverageScore: number;
+  durationScore: number;
+  operatingMarginScore: number;
+  currentIcr: number;
+  operatingMarginPct: number;
+  consecutiveYearsUnder1: number;
+}

@@ -38,8 +38,30 @@ export const SectionTitle = styled.h2`
   letter-spacing: 0;
 `;
 
+export const LoadingWrap = styled.div`
+  width: 100%;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 0;
+`;
+
+export const LottieBox = styled.div`
+  width: 160px;
+  height: 160px;
+`;
+
+export const LoadingLabel = styled.p`
+  margin: 16px 0 0;
+  color: var(--color-text-muted);
+  font-family: "AtoZFont", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+`;
+
 export const Card = styled.article`
-  min-height: 359px;
+  min-height: 160px;
   border-radius: 2px;
   background: var(--color-surface);
   box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.04);
@@ -182,6 +204,21 @@ export const DetailButton = styled.button`
   &:active {
     background: var(--color-primary-active);
   }
+`;
+
+export const UnlistedBadge = styled.div`
+  width: 100%;
+  height: 39px;
+  margin-top: auto;
+  border-radius: 6px;
+  background: var(--color-surface-soft, #f5f5f5);
+  border: 1px solid var(--color-border-soft, #e0e0e0);
+  color: var(--color-text-muted, #888);
+  font-family: "AtoZFont", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 39px;
+  text-align: center;
 `;
 
 export const EmptyWrap = styled.div`

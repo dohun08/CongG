@@ -16,3 +16,9 @@ management:
 gemini:
   api-key: ${GEMINI_API_KEY:}
   model: ${GEMINI_MODEL:gemini-1.5-flash}
+
+dart:
+  api-key: ${DART_API_KEY:}
+
+company-enrich:
+  api-key: ${COMPANY_ENRICH_API_KEY:}

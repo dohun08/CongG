@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
-import { COMPANY_CARDS, COMPANY_POPULAR_CARDS } from "@/constants/company";
+import { useEffect, useState } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import type { CompanySearchItem } from "@/types/api";
+import { useCompanyPopularQuery, useCompanySearchQuery } from "@/services/company";
 import {
   CompanyResultSectionContainer,
   CompanySearchSectionContainer,
@@ -18,21 +18,19 @@ export default function CompanyPage() {
     setSearchValue(query);
   }, [query]);
 
-  const searchedCompanies = useMemo(() => {
-    const keyword = query.trim().toLowerCase();
-    if (!keyword) {
-      return COMPANY_POPULAR_CARDS;
-    }
+  const { data: searchResults, isLoading: isSearchLoading, isError } = useCompanySearchQuery(query);
+  const { data: popularResults } = useCompanyPopularQuery();
 
-    return COMPANY_CARDS.filter((company) => {
-      return (
-        company.name.toLowerCase().includes(keyword) ||
-        company.displayName.toLowerCase().includes(keyword)
-      );
-    });
-  }, [query]);
+  const isLoading = isSearchLoading && Boolean(query);
+  const companies: CompanySearchItem[] = query
+    ? (searchResults ?? [])
+    : (popularResults ?? []);
 
-  const sectionTitle = query ? "검색 결과" : "실시간 인기기업 TOP 5";
+  const sectionTitle = isLoading
+    ? "검색 중..."
+    : query
+    ? "검색 결과"
+    : "실시간 인기기업 TOP 5";
 
   const handleSubmitSearch = () => {
     const nextQuery = searchValue.trim();
@@ -51,8 +49,7 @@ export default function CompanyPage() {
 
   return (
     <S.Page>
-      <S.Backdrop aria-hidden="true">
-      </S.Backdrop>
+      <S.Backdrop aria-hidden="true" />
 
       <S.Canvas>
         <S.Title>좀비 기업 탐색</S.Title>
@@ -63,12 +60,19 @@ export default function CompanyPage() {
           onSubmitSearch={handleSubmitSearch}
         />
 
-        <CompanyResultSectionContainer
-          companies={searchedCompanies}
-          searchedKeyword={query}
-          sectionTitle={sectionTitle}
-          onDirectCalculate={handleDirectCalculate}
-        />
+        {isError ? (
+          <p style={{ color: "var(--color-danger)", textAlign: "center" }}>
+            검색 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.
+          </p>
+        ) : (
+          <CompanyResultSectionContainer
+            companies={companies}
+            searchedKeyword={query}
+            sectionTitle={sectionTitle}
+            isLoading={isLoading}
+            onDirectCalculate={handleDirectCalculate}
+          />
+        )}
       </S.Canvas>
     </S.Page>
   );

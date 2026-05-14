@@ -14,4 +14,8 @@ backend/build/
 *.iml
 
 # Env files
+*.env
 *.env.local
+
+# Local config (API keys - do not commit)
+**/application-local.yml

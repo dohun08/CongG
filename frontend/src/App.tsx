@@ -67,8 +67,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<OnboardingPage />} />
             <Route path="/company" element={<CompanyPage />} />
-            <Route path="/company/:companyId" element={<CompanyDetailPage />} />
             <Route path="/company/calcuration" element={<CompanyCalcurationPage />} />
+            <Route path="/company/:corpCode" element={<CompanyDetailPage />} />
             <Route path="/play" element={<PlayPage />} />
             <Route path="/play/result" element={<PlayResultPage />} />
             <Route path="/play/checkpoint" element={<PlayCheckpointPage />} />

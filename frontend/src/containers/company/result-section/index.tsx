@@ -1,34 +1,52 @@
-import type { CompanyCardItem } from "@/constants/company";
+import { useEffect, useState } from "react";
+import type { CompanySearchItem } from "@/types/api";
 import Button from "@/components/ui/button";
+import Lottie from "lottie-react";
 import { useNavigate } from "react-router-dom";
 import * as S from "./style";
 
 interface CompanyResultSectionContainerProps {
-  companies: CompanyCardItem[];
+  companies: CompanySearchItem[];
   searchedKeyword: string;
   sectionTitle: string;
+  isLoading?: boolean;
   onDirectCalculate: () => void;
-}
-
-function getGaugeTone(gauge: number) {
-  if (gauge < 34) {
-    return "success";
-  }
-
-  if (gauge < 67) {
-    return "warning";
-  }
-
-  return "danger";
 }
 
 export default function CompanyResultSectionContainer({
   companies,
   searchedKeyword,
   sectionTitle,
+  isLoading = false,
   onDirectCalculate,
 }: CompanyResultSectionContainerProps) {
   const navigate = useNavigate();
+  const [lottieData, setLottieData] = useState<object | null>(null);
+
+  useEffect(() => {
+    if (isLoading && !lottieData) {
+      fetch("/video/congg_sad.json")
+        .then((res) => res.json())
+        .then(setLottieData)
+        .catch(() => {});
+    }
+  }, [isLoading, lottieData]);
+
+  if (isLoading) {
+    return (
+      <S.SectionBlock>
+        <S.SectionTitle>{sectionTitle}</S.SectionTitle>
+        <S.LoadingWrap>
+          <S.LottieBox>
+            {lottieData && (
+              <Lottie animationData={lottieData} loop style={{ width: "100%", height: "100%" }} />
+            )}
+          </S.LottieBox>
+          <S.LoadingLabel>기업 정보를 불러오는 중...</S.LoadingLabel>
+        </S.LoadingWrap>
+      </S.SectionBlock>
+    );
+  }
 
   if (companies.length === 0) {
     return (
@@ -59,29 +77,25 @@ export default function CompanyResultSectionContainer({
       <S.SectionTitle>{sectionTitle}</S.SectionTitle>
       <S.CardGrid>
         {companies.map((company) => (
-          <S.Card key={company.id}>
-            <S.ThumbnailWrap>
-              <S.Thumbnail src={company.imageUrl} alt="기업 이미지" />
-
-              <S.GaugeRow>
-                <S.GaugeTrack>
-                  <S.GaugeFill $tone={getGaugeTone(company.gauge)} style={{ width: `${company.gauge}%` }} />
-                </S.GaugeTrack>
-                <S.GaugeIconShell>
-                  <S.GaugeIconInner $tone={getGaugeTone(company.gauge)}>
-                    <S.GaugeIcon src="/icons/zombie-mini.svg" alt="" aria-hidden="true" />
-                  </S.GaugeIconInner>
-                </S.GaugeIconShell>
-              </S.GaugeRow>
-            </S.ThumbnailWrap>
-
+          <S.Card key={company.corpCode}>
             <S.CardContent>
-              <S.CompanyTitle>{company.displayName}</S.CompanyTitle>
-              <S.CompanySubTitle>{company.displayName}</S.CompanySubTitle>
+              <S.CompanyTitle>{company.corpName}</S.CompanyTitle>
+              <S.CompanySubTitle>{company.stockCode || "비상장"}</S.CompanySubTitle>
 
-              <S.DetailButton type="button" onClick={() => navigate(`/company/${company.id}`)}>
-                자세히보기
-              </S.DetailButton>
+              {company.stockCode ? (
+                <S.DetailButton
+                  type="button"
+                  onClick={() =>
+                    navigate(`/company/${company.corpCode}`, {
+                      state: { corpName: company.corpName },
+                    })
+                  }
+                >
+                  자세히보기
+                </S.DetailButton>
+              ) : (
+                <S.UnlistedBadge>재무데이터 미제공</S.UnlistedBadge>
+              )}
             </S.CardContent>
           </S.Card>
         ))}

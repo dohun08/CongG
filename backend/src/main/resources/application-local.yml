@@ -21,6 +21,9 @@ springdoc:
   swagger-ui:
     path: /swagger-ui
 
+dart:
+  api-key: b2560fbf26e2053c077c813961eb01f3a2948685
+
 app:
   external:
     dart-api-key: ${DART_API_KEY:}
@@ -31,3 +34,4 @@ app:
 logging:
   level:
     org.hibernate.SQL: debug
+    com.congg.company.infrastructure.DartClient: debug
