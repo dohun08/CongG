@@ -4,8 +4,11 @@ import com.congg.game.domain.GameResult;
 import com.congg.game.domain.GameResultRepository;
 import com.congg.game.domain.Policy;
 import com.congg.game.domain.PolicyRepository;
+import com.congg.game.domain.ResultType;
 import com.congg.global.exception.ApiException;
 import com.congg.global.exception.ErrorCode;
+import java.util.List;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +31,7 @@ public class GameResultService {
 
         GameResult gameResult = GameResult.builder()
                 .sessionId(command.sessionId())
+                .playerName(command.playerName())
                 .resultType(command.resultType())
                 .finalIcr(command.finalIcr())
                 .year1Policy(year1Policy)
@@ -48,6 +52,11 @@ public class GameResultService {
                 .build();
 
         return gameResultRepository.save(gameResult).getId();
+    }
+
+    public List<GameResult> getTopWinners(int limit) {
+        return gameResultRepository.findTopByResultTypeOrderByFinalIcrDesc(
+                ResultType.WIN, PageRequest.of(0, limit));
     }
 
     public GameResult getGameResult(Long gameResultId) {

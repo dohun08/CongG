@@ -22,6 +22,10 @@ export interface PlayBalanceState {
   waterSucceeded?: boolean;
   game2Score?: number;
   game2Succeeded?: boolean;
+  year1Icr?: number;
+  year2Icr?: number;
+  year1MiniResult?: 'SUCCESS' | 'HIGH' | 'LOW';
+  year2MiniResult?: 'SUCCESS' | 'HIGH' | 'LOW';
 }
 
 export const INITIAL_BALANCE_STATE: PlayBalanceState = {

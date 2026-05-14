@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import { mq } from "@/styles/media";
 import { PLAY_WATER_FILL_ANIMATION_MS } from "@/constants/play-water";
 
-const WATER_SCROLL_WIDTH = 400;
+const WATER_SCROLL_WIDTH = 520;
 
 export const Wrap = styled.section<{ $backgroundSrc: string }>`
   width: 100%;
@@ -114,7 +114,7 @@ export const ModalLayer = styled.div`
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.7);
   display: grid;
   place-items: center;
   padding: 24px;
@@ -165,67 +165,117 @@ export const TimeBadge = styled.div`
 
 export const MissionScroll = styled.div`
   position: absolute;
-  top: 12px;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
-  width: ${WATER_SCROLL_WIDTH}px;
-  z-index: 3;
-
-  ${mq.mobile} {
-    width: min(88vw, ${WATER_SCROLL_WIDTH}px);
-  }
-`;
-
-export const ScrollImage = styled.img`
+  transform: translate(-50%, -50%);
   width: 100%;
-  height: auto;
-  display: block;
-`;
-
-export const ScrollContent = styled.div`
-  position: absolute;
-  inset: 0;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  padding: 82px 40px 76px;
-  text-align: center;
+`;
+
+export const ScrollWrapper = styled.div`
+  position: relative;
+  width: 100%;
+  max-width: 850px;
+  min-height: 800px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
 
   ${mq.mobile} {
-    gap: 11px;
-    padding: 68px 24px 60px;
+    max-width: 90vw;
+    min-height: 500px;
+  }
+`;
+
+export const ScrollImage = styled.img`
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+  object-fit: contain;
+`;
+
+export const ScrollContent = styled.div`
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 100px 50px;
+
+  ${mq.mobile} {
+    padding: 60px 30px;
+    gap: 12px;
+    max-width: 70%;
+  }
+`;
+
+export const GameDescriptionImage = styled.img`
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  object-fit: cover;
+
+  ${mq.mobile} {
+    max-width: 100%;
+    border-radius: 6px;
   }
 `;
 
 export const ScrollTitle = styled.h1`
   margin: 0;
-  color: #111;
+  color: #2c1810;
   font-family: "SuseongHyejeong", serif;
-  font-size: clamp(22px, 2.1vw, 34px);
+  font-size: 40px;
   font-weight: 400;
-  line-height: 1;
+  line-height: 50px;
   letter-spacing: -1.5px;
+  text-align: center;
+  width: 100%;
+
+  ${mq.mobile} {
+    font-size: 24px;
+    line-height: 32px;
+  }
 `;
 
 export const ScrollDescription = styled.p`
   margin: 0;
-  color: #111;
-  font-family: "AtoZFont", sans-serif;
-  font-size: clamp(12px, 0.9vw, 18px);
+  color: #2c1810;
+  font-family: "A2Z", sans-serif;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.55;
-  letter-spacing: -1px;
+  line-height: 34px;
+  letter-spacing: -0.8px;
+  text-align: center;
+  width: 100%;
+
+  ${mq.mobile} {
+    font-size: 14px;
+    line-height: 22px;
+  }
 `;
 
 export const ScrollHint = styled.p`
   margin: 0;
-  color: rgba(17, 17, 17, 0.85);
-  font-family: "AtoZFont", sans-serif;
-  font-size: clamp(12px, 0.8vw, 15px);
-  font-weight: 600;
-  line-height: 1;
+  color: rgba(0, 0, 0, 0.7);
+  font-family: "A2Z", sans-serif;
+  font-size: clamp(14px, 1.5vw, 20px);
+  font-weight: 500;
+  line-height: 1.4;
 `;
 
 export const JarWaterArea = styled.div`

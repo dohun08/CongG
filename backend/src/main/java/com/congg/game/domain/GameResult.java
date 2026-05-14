@@ -34,6 +34,9 @@ public class GameResult {
     @Column(name = "session_id", nullable = false, length = 36)
     private String sessionId;
 
+    @Column(name = "player_name", nullable = false, length = 50)
+    private String playerName;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "result_type", nullable = false, length = 10)
     private ResultType resultType;

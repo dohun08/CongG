@@ -5,6 +5,7 @@ import com.congg.game.domain.ResultType;
 
 public record GameResultCommand(
         String sessionId,
+        String playerName,
         ResultType resultType,
         double finalIcr,
         long year1PolicyId,

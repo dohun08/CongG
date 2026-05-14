@@ -1,5 +1,6 @@
 export const PLAY_GAME3_INTRO_BACKGROUND_SRC = "/assets/playBg_rice.svg";
 export const PLAY_GAME3_INTRO_SCROLL_SRC = "/assets/old_scroll.svg";
+export const PLAY_GAME3_INTRO_DESCRIPTION_IMAGE_SRC = "/assets/game_description3.svg";
 
 export const PLAY_GAME3_INTRO_TITLE = "쌀 고르기";
 export const PLAY_GAME3_INTRO_DESCRIPTION =

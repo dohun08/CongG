@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 
 public record GameResultCreateRequest(
         @NotBlank String sessionId,
+        @NotBlank String playerName,
         @NotNull ResultType resultType,
         @NotNull Double finalIcr,
         @NotNull Long year1PolicyId,
@@ -29,6 +30,7 @@ public record GameResultCreateRequest(
     public GameResultCommand toCommand() {
         return new GameResultCommand(
                 sessionId,
+                playerName,
                 resultType,
                 finalIcr,
                 year1PolicyId,

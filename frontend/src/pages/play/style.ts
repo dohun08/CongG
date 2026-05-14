@@ -254,3 +254,70 @@ export const BookPageImage = styled.div<{ $src: string; $side: "left" | "right" 
   background-repeat: no-repeat;
   background-position: ${(props) => (props.$side === "left" ? "left center" : "right center")};
 `;
+
+export const ScreenShareModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+`;
+
+export const ScreenShareModal = styled.div`
+  max-width: 500px;
+  width: 90%;
+  padding: 40px 32px;
+  background: linear-gradient(135deg, rgba(20, 20, 30, 0.95) 0%, rgba(10, 10, 20, 0.98) 100%);
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  text-align: center;
+
+  ${mq.mobile} {
+    padding: 32px 24px;
+  }
+`;
+
+export const ScreenShareTitle = styled.h2`
+  margin: 0 0 20px 0;
+  color: #fff;
+  font-family: "SuseongHyejeong", serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+
+  ${mq.mobile} {
+    font-size: 24px;
+  }
+`;
+
+export const ScreenShareDescription = styled.p`
+  margin: 0 0 32px 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: "AtoZFont", sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.3px;
+
+  strong {
+    color: #ffd700;
+    font-weight: 700;
+  }
+
+  ${mq.mobile} {
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+`;
+
+export const ScreenShareButtons = styled.div`
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+`;

@@ -1,8 +1,6 @@
 export const PLAY_POLICY_TITLE_YEAR1 = "1년차 정책 선택";
 export const PLAY_POLICY_TITLE_YEAR2 = "2년차 정책 선택";
 export const PLAY_POLICY_TITLE_YEAR3 = "3년차 정책 선택";
-export const PLAY_POLICY_TITLE = PLAY_POLICY_TITLE_YEAR1;
-export const PLAY_POLICY_PROMPT = "기업을 살릴 정책을 하나 골라주세요!";
 
 export const PLAY_POLICY_BACKGROUND_SRC = "/assets/playBg.svg";
 export const PLAY_POLICY_SCROLL_SRC = "/assets/scroll.svg";
@@ -168,5 +166,3 @@ export function findPolicyById(id: string | undefined): PlayPolicyItem | undefin
 
   return PLAY_POLICY_ALL_ITEMS.find((item) => item.id === id);
 }
-
-export const PLAY_POLICY_ITEMS: PlayPolicyItem[] = PLAY_POLICY_YEAR1_ITEMS;

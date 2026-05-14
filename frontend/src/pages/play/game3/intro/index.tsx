@@ -8,6 +8,7 @@ import {
 import {
   PLAY_GAME3_INTRO_BACKGROUND_SRC,
   PLAY_GAME3_INTRO_DESCRIPTION,
+  PLAY_GAME3_INTRO_DESCRIPTION_IMAGE_SRC,
   PLAY_GAME3_INTRO_SCROLL_SRC,
   PLAY_GAME3_INTRO_START_TEXT,
   PLAY_GAME3_INTRO_TITLE,
@@ -28,6 +29,7 @@ export default function PlayGame3IntroPage() {
         <S.ScrollWrapper>
           <S.ScrollImage src={PLAY_GAME3_INTRO_SCROLL_SRC} alt="게임 설명 스크롤" />
           <S.ScrollContent>
+            <S.DescriptionImage src={PLAY_GAME3_INTRO_DESCRIPTION_IMAGE_SRC} alt="쌀 고르기 설명" />
             <S.Title>{PLAY_GAME3_INTRO_TITLE}</S.Title>
             <S.Description>{PLAY_GAME3_INTRO_DESCRIPTION}</S.Description>
             <Button

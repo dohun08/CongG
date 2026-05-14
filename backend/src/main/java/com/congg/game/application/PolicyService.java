@@ -28,7 +28,27 @@ public class PolicyService {
         if (policies.isEmpty()) {
             throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
         }
-        Collections.shuffle(policies);
-        return policies.subList(0, Math.min(3, policies.size()));
+        
+        // 중복 제거 (ID 기준)
+        List<Policy> uniquePolicies = new ArrayList<>();
+        for (Policy policy : policies) {
+            boolean isDuplicate = false;
+            for (Policy unique : uniquePolicies) {
+                if (unique.getId().equals(policy.getId())) {
+                    isDuplicate = true;
+                    break;
+                }
+            }
+            if (!isDuplicate) {
+                uniquePolicies.add(policy);
+            }
+        }
+        
+        if (uniquePolicies.size() < 3) {
+            throw new ApiException(ErrorCode.POLICY_NOT_FOUND);
+        }
+        
+        Collections.shuffle(uniquePolicies);
+        return uniquePolicies.subList(0, 3);
     }
 }

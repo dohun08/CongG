@@ -41,4 +41,5 @@ public class GameController {
         String commentary = commentaryService.generateCommentary(request.gameResultId());
         return ApiResponse.of(new CommentaryResponse(request.gameResultId(), commentary));
     }
+
 }

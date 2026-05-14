@@ -22,4 +22,7 @@ public interface GameResultJpaRepository extends JpaRepository<GameResult, Long>
 
     @Query("select gr.year3Policy.id as policyId, count(gr) as selectionCount from GameResult gr group by gr.year3Policy.id")
     List<PolicySelectionCount> countYear3PolicySelections();
+
+    @Query("select gr from GameResult gr order by gr.finalIcr desc limit :limit")
+    List<GameResult> findTopByFinalIcrDesc(int limit);
 }

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { GameTransitionContext } from "@/components/ui/game-transition/context";
 import {
   INITIAL_BALANCE_STATE,
@@ -10,9 +10,10 @@ import {
   PLAY_POLICY_SCROLL_BOTTOM_SRC,
   PLAY_POLICY_SCROLL_SRC,
   PLAY_POLICY_TITLE_YEAR1,
-  PLAY_POLICY_YEAR1_ITEMS,
   type PlayPolicyItem,
 } from "@/constants/play-policy";
+import { usePolicyQuery } from "@/services/policy";
+import PolicyExplanationModal from "@/components/ui/policy-explanation-modal";
 import * as S from "./style";
 
 const CARD_RISE_BASE_DELAY_MS = 160;
@@ -22,10 +23,28 @@ const STAMP_TRANSITION_DELAY_MS = 1000;
 
 export default function PlayPolicyPage() {
   const { transitionTo } = useContext(GameTransitionContext);
+  const { data: policyData, isLoading } = usePolicyQuery(1);
   const whooshTimeoutsRef = useRef<number[]>([]);
   const whooshAudiosRef = useRef<HTMLAudioElement[]>([]);
   const isLockedRef = useRef(false);
   const [stampedIndex, setStampedIndex] = useState<number | null>(null);
+  const [selectedPolicyId, setSelectedPolicyId] = useState<number | null>(null);
+
+  const policyItems = useMemo<PlayPolicyItem[]>(() => {
+    if (!policyData?.policies) return [];
+    
+    return policyData.policies.map((policy) => ({
+      id: String(policy.id),
+      title: policy.name,
+      description: policy.description.split('\n'),
+      effect: `영업${policy.operatingProfitChange >= 0 ? '+' : ''}${policy.operatingProfitChange} · 이자${policy.interestCostChange >= 0 ? '+' : ''}${policy.interestCostChange}`,
+      iconSrc: "/icons/open-book.svg",
+      effectOperating: policy.operatingProfitChange,
+      effectInterest: policy.interestCostChange,
+      sideEffectOperating: policy.sideEffectType === 'OPERATING_PROFIT' ? policy.sideEffectValue : undefined,
+      sideEffectInterest: policy.sideEffectType === 'INTEREST_COST' ? policy.sideEffectValue : undefined,
+    }));
+  }, [policyData]);
 
   const handleSelectPolicy = (policy: PlayPolicyItem, index: number) => {
     if (isLockedRef.current) return;
@@ -48,6 +67,8 @@ export default function PlayPolicyPage() {
   };
 
   useEffect(() => {
+    if (!policyItems.length) return;
+
     const playWhoosh = () => {
       const fx = new Audio(PLAY_POLICY_AUDIO_SRC);
       fx.preload = "auto";
@@ -59,7 +80,7 @@ export default function PlayPolicyPage() {
       };
     };
 
-    whooshTimeoutsRef.current = PLAY_POLICY_YEAR1_ITEMS.map((_, index) =>
+    whooshTimeoutsRef.current = policyItems.map((_, index) =>
       window.setTimeout(playWhoosh, CARD_RISE_BASE_DELAY_MS + index * CARD_RISE_STAGGER_MS),
     );
 
@@ -69,15 +90,31 @@ export default function PlayPolicyPage() {
       whooshAudiosRef.current.forEach((a) => { a.pause(); a.currentTime = 0; });
       whooshAudiosRef.current = [];
     };
-  }, []);
+  }, [policyItems]);
+
+  if (isLoading) {
+    return (
+      <S.Wrap $backgroundSrc={PLAY_POLICY_BACKGROUND_SRC}>
+        <S.Backdrop aria-hidden="true" />
+        <S.Title>정책 불러오는 중...</S.Title>
+      </S.Wrap>
+    );
+  }
 
   return (
     <S.Wrap $backgroundSrc={PLAY_POLICY_BACKGROUND_SRC}>
       <S.Backdrop aria-hidden="true" />
       <S.Title>{PLAY_POLICY_TITLE_YEAR1}</S.Title>
 
+      <PolicyExplanationModal
+        isOpen={selectedPolicyId !== null}
+        onClose={() => setSelectedPolicyId(null)}
+        policies={policyData?.policies.filter(p => p.id === selectedPolicyId) || []}
+        year={1}
+      />
+
       <S.CardRow>
-        {PLAY_POLICY_YEAR1_ITEMS.map((item, index) => (
+        {policyItems.map((item, index) => (
           <S.CardColumn
             key={item.id}
             $index={index}
@@ -92,6 +129,16 @@ export default function PlayPolicyPage() {
             }}
           >
             <S.ScrollCard $index={index}>
+              <S.QuestionButton
+                $index={index}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedPolicyId(Number(item.id));
+                }}
+              >
+                <img src="/assets/question.svg" alt="정책 설명 보기" />
+              </S.QuestionButton>
+
               <S.ScrollUnrollMask $index={index}>
                 <S.ScrollImage src={PLAY_POLICY_SCROLL_SRC} alt="정책 스크롤" />
                 <S.CardContentMask $index={index}>

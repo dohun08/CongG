@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   PLAY_OPEN_VIDEO_SRC,
   PLAY_STORY_BACKGROUND_SRC,
@@ -8,13 +9,22 @@ import Button from "@/components/ui/button";
 import Book, { type BookContent, type BookDirection } from "@/components/book";
 import { GameTransitionContext } from "@/components/ui/game-transition/context";
 import { INITIAL_BALANCE_STATE } from "@/constants/play-balance";
+import PlayerNameModal from "@/components/ui/player-name-modal";
+import { usePlayerStore } from "@/stores/usePlayerStore";
 import type { PlayStage } from "@/types/play";
 import * as S from "./style";
 
 export default function PlayPage() {
   const { transitionTo } = useContext(GameTransitionContext);
+  const { playerName, setPlayerName } = usePlayerStore();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [stage, setStage] = useState<PlayStage>("video");
+  const [isModalOpen, setIsModalOpen] = useState(!playerName);
+
+  const handleNameSubmit = (name: string) => {
+    setPlayerName(name);
+    setIsModalOpen(false);
+  };
   const [currentStoryStep, setCurrentStoryStep] = useState(0);
   const [isVideoEnding, setIsVideoEnding] = useState(false);
   const [isStoryEntering, setIsStoryEntering] = useState(false);
@@ -49,7 +59,7 @@ export default function PlayPage() {
   const [nextBookContent, setNextBookContent] = useState<BookContent | undefined>();
 
   useEffect(() => {
-    if (stage !== "video" || !videoRef.current) {
+    if (stage !== "video" || !videoRef.current || isModalOpen) {
       return;
     }
 
@@ -59,7 +69,7 @@ export default function PlayPage() {
     video.play().catch(() => {
       // Browsers may block autoplay with sound unless user has prior interaction.
     });
-  }, [stage]);
+  }, [stage, isModalOpen]);
 
   useEffect(() => {
     if (stage !== "story") {
@@ -155,8 +165,9 @@ export default function PlayPage() {
   };
 
   return (
-    <S.Wrap>
-      {stage === "video" ? (
+    <>
+      <S.Wrap>
+        {stage === "video" ? (
         <S.VideoStage>
           <S.Video
             ref={videoRef}
@@ -208,6 +219,12 @@ export default function PlayPage() {
           </S.StoryOverlay>
         </S.StoryStage>
       )}
-    </S.Wrap>
+      </S.Wrap>
+      
+      <PlayerNameModal 
+        isOpen={isModalOpen} 
+        onSubmit={handleNameSubmit}
+      />
+    </>
   );
 }

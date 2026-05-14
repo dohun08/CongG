@@ -4,6 +4,7 @@ import { GameTransitionContext } from "@/components/ui/game-transition/context";
 
 import {
   INITIAL_BALANCE_STATE,
+  MINIGAME_HIGH_SCORE_THRESHOLD,
   computeMinigameOperatingDelta,
   type PlayBalanceState,
 } from "@/constants/play-balance";
@@ -226,14 +227,18 @@ export default function PlayGame2Page() {
     setStampResult(succeeded ? "clear" : "fail");
 
     const opDelta = computeMinigameOperatingDelta(succeeded, score);
+    const nextOpProfit = incomingBalance.operatingProfit + opDelta + (incomingBalance.pendingOperatingSideEffect ?? 0);
+    const nextInterest = incomingBalance.interestExpense + (incomingBalance.pendingInterestSideEffect ?? 0);
     const nextState: PlayBalanceState = {
       ...incomingBalance,
-      operatingProfit: incomingBalance.operatingProfit + opDelta + (incomingBalance.pendingOperatingSideEffect ?? 0),
-      interestExpense: incomingBalance.interestExpense + (incomingBalance.pendingInterestSideEffect ?? 0),
+      operatingProfit: nextOpProfit,
+      interestExpense: nextInterest,
       pendingOperatingSideEffect: undefined,
       pendingInterestSideEffect: undefined,
       game2Score: score,
       game2Succeeded: succeeded,
+      year2Icr: nextInterest > 0 ? nextOpProfit / nextInterest : 0,
+      year2MiniResult: succeeded ? 'SUCCESS' : score >= MINIGAME_HIGH_SCORE_THRESHOLD ? 'HIGH' : 'LOW',
     };
 
     stampTimerRef.current = window.setTimeout(() => {

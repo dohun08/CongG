@@ -5,6 +5,7 @@ import { Bodies, Body, Engine, Events, Mouse, MouseConstraint, Render, Runner, W
 import Button from "@/components/ui/button";
 import {
   INITIAL_BALANCE_STATE,
+  MINIGAME_HIGH_SCORE_THRESHOLD,
   computeMinigameOperatingDelta,
   type PlayBalanceState,
 } from "@/constants/play-balance";
@@ -271,14 +272,18 @@ export default function PlayWaterPage() {
     const opDelta = computeMinigameOperatingDelta(succeeded, gauge);
     const pendingOp = incomingBalance.pendingOperatingSideEffect ?? 0;
     const pendingInt = incomingBalance.pendingInterestSideEffect ?? 0;
+    const nextOpProfit = incomingBalance.operatingProfit + opDelta + pendingOp;
+    const nextInterest = incomingBalance.interestExpense + pendingInt;
     const nextState: PlayBalanceState = {
       ...incomingBalance,
-      operatingProfit: incomingBalance.operatingProfit + opDelta + pendingOp,
-      interestExpense: incomingBalance.interestExpense + pendingInt,
+      operatingProfit: nextOpProfit,
+      interestExpense: nextInterest,
       pendingOperatingSideEffect: undefined,
       pendingInterestSideEffect: undefined,
       waterScore: gauge,
       waterSucceeded: succeeded,
+      year1Icr: nextInterest > 0 ? nextOpProfit / nextInterest : 0,
+      year1MiniResult: succeeded ? 'SUCCESS' : gauge >= MINIGAME_HIGH_SCORE_THRESHOLD ? 'HIGH' : 'LOW',
     };
 
     stampTimerRef.current = window.setTimeout(() => {
@@ -599,20 +604,22 @@ export default function PlayWaterPage() {
         <S.ModalLayer>
           <S.GameStage ref={stageRef}>
             <S.MissionScroll>
-              <S.ScrollImage src={PLAY_WATER_SCROLL_SRC} alt="미션 스크롤" />
-              <S.ScrollContent>
-                <S.ScrollTitle>{PLAY_WATER_TITLE}</S.ScrollTitle>
-                <S.ScrollDescription>{PLAY_WATER_DESCRIPTION}</S.ScrollDescription>
-                <S.ScrollHint>{PLAY_WATER_DRAG_HINT}</S.ScrollHint>
-                <Button
-                  text={PLAY_WATER_START_TEXT}
-                  variant="confirm"
-                  width="220px"
-                  height="44px"
-                  fontFamily='"AtoZFont", sans-serif'
-                  onClick={handleStartGame}
-                />
-              </S.ScrollContent>
+              <S.ScrollWrapper>
+                <S.ScrollImage src="/assets/old_scroll.svg" alt="스크롤" />
+                <S.ScrollContent>
+                  <S.GameDescriptionImage src="/assets/game_description1.svg" alt="게임 설명" />
+                  <S.ScrollTitle>{PLAY_WATER_TITLE}</S.ScrollTitle>
+                  <S.ScrollDescription>{PLAY_WATER_DESCRIPTION}</S.ScrollDescription>
+                  <Button
+                    text={PLAY_WATER_START_TEXT}
+                    variant="confirm"
+                    width="260px"
+                    height="40px"
+                    fontFamily='"Paperlogy", sans-serif'
+                    onClick={handleStartGame}
+                  />
+                </S.ScrollContent>
+              </S.ScrollWrapper>
             </S.MissionScroll>
           </S.GameStage>
         </S.ModalLayer>

@@ -27,7 +27,7 @@ export const Wrap = styled.section<{ $backgroundSrc: string }>`
   justify-content: flex-start;
   padding: 40px 32px 48px;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 
   ${mq.mobile} {
     padding: 24px 16px 48px;
@@ -43,6 +43,7 @@ export const ScaleStage = styled.div<{ $scale: number }>`
   transform: scale(${(props) => props.$scale});
   transform-origin: top center;
   will-change: transform;
+  overflow: visible;
 `;
 
 export const Content = styled.div`
@@ -52,6 +53,7 @@ export const Content = styled.div`
   gap: 40px;
   position: relative;
   z-index: 1;
+  overflow: visible;
 `;
 
 export const Panel = styled.div<{ $delay?: number }>`
@@ -61,7 +63,7 @@ export const Panel = styled.div<{ $delay?: number }>`
   backdrop-filter: blur(14px);
   border-radius: 20px;
   padding: 20px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
   opacity: 0;
   animation: ${panelReveal} 1100ms cubic-bezier(0.22, 0.7, 0.2, 1)
@@ -84,12 +86,14 @@ export const LabelChip = styled.div<{ $variant: "player" | "rival" }>`
   font-weight: 600;
   line-height: 1.2;
   z-index: 2;
+  overflow: visible;
 `;
 
 export const PanelRow = styled.div`
   display: flex;
   gap: 34px;
   align-items: center;
+  overflow: visible;
 
   ${mq.mobile} {
     flex-direction: column;
@@ -103,6 +107,7 @@ export const CharacterImage = styled.img`
   object-fit: contain;
   flex-shrink: 0;
   margin-top: 8px;
+  overflow: visible;
 
   ${mq.mobile} {
     width: 160px;
@@ -114,12 +119,14 @@ export const PanelBody = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow: visible;
 `;
 
 export const StatGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  overflow: visible;
 
   ${mq.mobile} {
     grid-template-columns: 1fr;
@@ -136,6 +143,7 @@ export const StatCard = styled.div`
   align-items: center;
   gap: 15px;
   min-height: 72px;
+  overflow: visible;
 `;
 
 export const IconBadge = styled.div`
@@ -183,6 +191,7 @@ export const RatioRow = styled.div`
   display: flex;
   align-items: center;
   padding: 14px 20px;
+  overflow: visible;
 `;
 
 export const RatioBadge = styled.div`
@@ -236,7 +245,7 @@ export const RatioTrack = styled.div`
   background: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.65);
   backdrop-filter: blur(10px);
-  overflow: hidden;
+  overflow: visible;
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1);
 `;
 
@@ -308,4 +317,282 @@ export const NextAction = styled.div`
   justify-content: center;
   width: 100%;
   z-index: 1;
+`;
+
+// 족자함 스타일 - Content 기준으로 위치
+export const ScrollBoxContainer = styled.div`
+  position: absolute;
+  right: 20px;
+  bottom: -80px;
+  z-index: 200;
+`;
+
+export const ScrollBoxButton = styled.button<{ $isOpen: boolean }>`
+  width: 140px;
+  height: 140px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scrollBoxAppear 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+  @keyframes scrollBoxAppear {
+    0% {
+      opacity: 0;
+      transform: scale(0) rotate(-180deg);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.2) rotate(10deg);
+    }
+    85% {
+      transform: scale(0.9) rotate(-5deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  &:hover {
+    transform: scale(1.1) ${(props) => (props.$isOpen ? "rotate(10deg)" : "rotate(-5deg)")};
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+`;
+
+export const ScrollBoxImage = styled.img`
+  width: 300px;
+  height: 300px;
+  object-fit: contain;
+`;
+
+export const ScrollBoxModal = styled.div`
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  min-height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  z-index: 1000;
+  overflow: hidden;
+  animation: fadeIn 300ms ease;
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+`;
+
+export const ScrollModalBackdrop = styled.div`
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+`;
+
+export const ScrollModalContent = styled.div`
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.4vh, 24px);
+`;
+
+export const ScrollModalTitle = styled.h1`
+  margin: 0;
+  color: #fff;
+  font-family: "AtoZFont", sans-serif;
+  font-size: clamp(24px, 2.4vw, 42px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -1.5px;
+`;
+
+export const ScrollCardRow = styled.div`
+  width: min(100%, 1960px);
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 28px);
+  align-items: start;
+`;
+
+export const ScrollCardColumn = styled.div<{ $hasPolicy: boolean }>`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+  opacity: ${props => props.$hasPolicy ? 1 : 0.3};
+  transition: opacity 300ms ease;
+  
+  &:first-of-type,
+  &:last-of-type {
+    margin-top: 20px;
+    z-index: 1;
+  }
+
+  &:nth-of-type(2) {
+    margin-top: 40px;
+    z-index: 2;
+  }
+`;
+
+export const ScrollCardWrapper = styled.article`
+  position: relative;
+  width: clamp(360px, 30vw, 860px);
+  max-width: none;
+  border-radius: 24px;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+`;
+
+export const ScrollImage = styled.img`
+  width: 100%;
+  display: block;
+  height: auto;
+  position: relative;
+  z-index: 1;
+`;
+
+export const ScrollContent = styled.div`
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 74%;
+  max-height: 60%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  overflow: hidden;
+  padding: 0 10px;
+`;
+
+export const ScrollYear = styled.div`
+  margin-bottom: 8px;
+  color: #666;
+  font-family: "AtoZFont", sans-serif;
+  font-size: clamp(14px, 1.1vw, 18px);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+`;
+
+export const ScrollTitle = styled.h2`
+  margin: 10px 0 0;
+  color: #111;
+  font-family: "SuseongHyejeong", serif;
+  font-size: clamp(24px, 2vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+`;
+
+export const ScrollDescription = styled.div`
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+
+  p {
+    margin: 0;
+    color: #121212;
+    font-family: "SuseongHyejeong", serif;
+    font-size: clamp(12px, 1vw, 20px);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -1px;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+`;
+
+export const ScrollBottomImage = styled.img`
+  width: 100%;
+  display: block;
+  height: auto;
+  position: relative;
+  z-index: 2;
+  margin-top: -2px;
+`;
+
+export const ScrollEffect = styled.div`
+  width: min(100%, 360px);
+  height: 44px;
+  border-radius: 16px;
+  background: rgba(234, 216, 177, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #111;
+  font-family: "AtoZFont", sans-serif;
+  font-size: clamp(16px, 1.2vw, 22px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -1.5px;
+`;
+
+export const EmptyScrollSlot = styled.div`
+  width: clamp(360px, 30vw, 860px);
+  height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 24px;
+  font-family: "AtoZFont", sans-serif;
+  font-size: clamp(18px, 1.5vw, 28px);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+`;
+
+export const ScrollModalClose = styled.button`
+  margin-top: 40px;
+  padding: 16px 48px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 12px;
+  font-family: "AtoZFont", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: all 300ms ease;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
 `;

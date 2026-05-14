@@ -1,7 +1,9 @@
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { createPortal } from "react-dom";
 import Button from "@/components/ui/button";
 import { GameTransitionContext } from "@/components/ui/game-transition/context";
+import { usePolicyQuery } from "@/services/policy";
 import {
   computeInterestCoverage,
   INITIAL_BALANCE_STATE,
@@ -82,6 +84,55 @@ export default function PlayCheckpointPage() {
   const [animatedPlayerFill, setAnimatedPlayerFill] = useState(() => prevFill);
   const [animatedRivalRatio, setAnimatedRivalRatio] = useState(0);
   const [animatedRivalFill, setAnimatedRivalFill] = useState(0);
+  const [isScrollOpen, setIsScrollOpen] = useState(false);
+
+  // API에서 정책 데이터 가져오기
+  const { data: policy1Data } = usePolicyQuery(1);
+  const { data: policy2Data } = usePolicyQuery(2);
+  const { data: policy3Data } = usePolicyQuery(3);
+
+  // 선택한 정책들 가져오기
+  const selectedPolicies = useMemo(() => {
+    const policies = [];
+    
+    if (balance.year1PolicyId && policy1Data?.policies) {
+      const policy = policy1Data.policies.find(p => String(p.id) === String(balance.year1PolicyId));
+      if (policy) {
+        policies.push({
+          year: 1,
+          title: policy.name,
+          description: policy.description,
+          effect: `영업${policy.operatingProfitChange >= 0 ? '+' : ''}${policy.operatingProfitChange} · 이자${policy.interestCostChange >= 0 ? '+' : ''}${policy.interestCostChange}`,
+        });
+      }
+    }
+    
+    if (balance.year2PolicyId && policy2Data?.policies) {
+      const policy = policy2Data.policies.find(p => String(p.id) === String(balance.year2PolicyId));
+      if (policy) {
+        policies.push({
+          year: 2,
+          title: policy.name,
+          description: policy.description,
+          effect: `영업${policy.operatingProfitChange >= 0 ? '+' : ''}${policy.operatingProfitChange} · 이자${policy.interestCostChange >= 0 ? '+' : ''}${policy.interestCostChange}`,
+        });
+      }
+    }
+    
+    if (balance.year3PolicyId && policy3Data?.policies) {
+      const policy = policy3Data.policies.find(p => String(p.id) === String(balance.year3PolicyId));
+      if (policy) {
+        policies.push({
+          year: 3,
+          title: policy.name,
+          description: policy.description,
+          effect: `영업${policy.operatingProfitChange >= 0 ? '+' : ''}${policy.operatingProfitChange} · 이자${policy.interestCostChange >= 0 ? '+' : ''}${policy.interestCostChange}`,
+        });
+      }
+    }
+    
+    return policies;
+  }, [balance, policy1Data, policy2Data, policy3Data]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setStatsActive(true), STATS_START_DELAY_MS);
@@ -261,7 +312,18 @@ export default function PlayCheckpointPage() {
                 </S.RatioRow>
               </S.PanelBody>
             </S.PanelRow>
+
           </S.Panel>
+
+          {/* 족자함 - Panel 밖에 배치 */}
+          <S.ScrollBoxContainer>
+            <S.ScrollBoxButton 
+              onClick={() => setIsScrollOpen(!isScrollOpen)}
+              $isOpen={isScrollOpen}
+            >
+              <S.ScrollBoxImage src="/assets/scroll_box.svg" alt="정책 보기" />
+            </S.ScrollBoxButton>
+          </S.ScrollBoxContainer>
         </S.Content>
 
         <S.NextAction>
@@ -275,6 +337,51 @@ export default function PlayCheckpointPage() {
           />
         </S.NextAction>
       </S.ScaleStage>
+
+      {/* 모달은 Portal로 root에 렌더링 */}
+      {isScrollOpen && createPortal(
+        <S.ScrollBoxModal onClick={() => setIsScrollOpen(false)}>
+          <S.ScrollModalBackdrop />
+          <S.ScrollModalContent>
+            <S.ScrollModalTitle>선택한 정책</S.ScrollModalTitle>
+            <S.ScrollCardRow>
+              {[1, 2, 3].map((year) => {
+                const policy = selectedPolicies.find(p => p.year === year);
+                return (
+                  <S.ScrollCardColumn key={year} $hasPolicy={!!policy}>
+                    {policy ? (
+                      <>
+                        <S.ScrollCardWrapper>
+                          <div style={{ position: 'relative' }}>
+                            <S.ScrollImage src="/assets/scroll.svg" alt={`${year}년차 정책`} />
+                            <S.ScrollContent>
+                              <S.ScrollYear>{year}년차</S.ScrollYear>
+                              <S.ScrollTitle>{policy.title}</S.ScrollTitle>
+                              <S.ScrollDescription>
+                                {policy.description.split('\n').map((line, idx) => (
+                                  <p key={idx}>{line}</p>
+                                ))}
+                              </S.ScrollDescription>
+                            </S.ScrollContent>
+                          </div>
+                          <S.ScrollBottomImage src="/assets/scroll_bottom.svg" alt="" />
+                        </S.ScrollCardWrapper>
+                        <S.ScrollEffect>{policy.effect}</S.ScrollEffect>
+                      </>
+                    ) : (
+                      <S.EmptyScrollSlot>{year}년차</S.EmptyScrollSlot>
+                    )}
+                  </S.ScrollCardColumn>
+                );
+              })}
+            </S.ScrollCardRow>
+            <S.ScrollModalClose onClick={(e) => { e.stopPropagation(); setIsScrollOpen(false); }}>
+              닫기
+            </S.ScrollModalClose>
+          </S.ScrollModalContent>
+        </S.ScrollBoxModal>,
+        document.body
+      )}
     </S.Wrap>
   );
 }

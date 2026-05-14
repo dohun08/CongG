@@ -5,6 +5,7 @@ import com.congg.game.domain.PolicyRepository;
 import com.congg.game.domain.PolicySelectionCount;
 import com.congg.game.domain.ResultType;
 import com.congg.game.domain.GameResultRepository;
+import com.congg.stats.presentation.dto.LeaderboardResponse;
 import com.congg.stats.presentation.dto.StatsResponse;
 import com.congg.stats.presentation.dto.StatsResponse.MostSelectedPolicy;
 import com.congg.stats.presentation.dto.StatsResponse.PolicyRate;
@@ -70,6 +71,22 @@ public class StatsService {
                 mostSelectedPolicy,
                 policySelectionRate
         );
+    }
+
+    public LeaderboardResponse getLeaderboard(int limit) {
+        var topResults = gameResultRepository.findTopByFinalIcrDesc(limit);
+        
+        var entries = new java.util.ArrayList<LeaderboardResponse.LeaderboardEntry>();
+        for (int i = 0; i < topResults.size(); i++) {
+            var result = topResults.get(i);
+            entries.add(new LeaderboardResponse.LeaderboardEntry(
+                i + 1,
+                result.getPlayerName(),
+                result.getFinalIcr()
+            ));
+        }
+        
+        return new LeaderboardResponse(entries);
     }
 
     @SafeVarargs

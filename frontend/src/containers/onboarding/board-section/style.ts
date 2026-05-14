@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 const fadeUp = `
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -24,7 +24,7 @@ const drift = `
 export const BackgroundSection = styled.section`
   position: relative;
   margin: var(--space-10) 0 0;
-  min-height: 980px;
+  min-height: 700px;
   overflow: hidden;
 `;
 
@@ -49,76 +49,85 @@ export const Column = styled.article`
 `;
 
 export const SectionTitle = styled.h3`
-  position: relative;
-  width: fit-content;
-  padding-left: 18px;
   font-family: var(--font-family-base);
   font-size: 30px;
   font-weight: var(--font-weight-semibold);
   letter-spacing: -1px;
   line-height: 1;
-  color: var(--color-text);
-  animation: ${fadeUp} 520ms ease both;
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 6px;
-    height: 1em;
-    transform: translateY(-50%);
-    border-radius: 999px;
-    background: rgba(183, 121, 31, 0.42);
-    box-shadow: none;
-  }
+  color: var(--blue-dark);
+  margin-bottom: var(--space-2);
 `;
 
-export const StoryCard = styled.div`
+export const LeaderboardWrap = styled.div`
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(62, 120, 197, 0.2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: 0 4px 16px rgba(30, 58, 95, 0.08);
+  min-height: 500px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
 `;
 
-export const RankingBoard = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-`;
-
-export const RankRow = styled.div<{ $delay?: number }>`
+export const TableHeader = styled.div`
   display: grid;
-  grid-template-columns: 80px 1fr 120px;
+  grid-template-columns: 100px 1fr 120px;
   align-items: center;
-  height: 105px;
-  border: 1px solid var(--color-text);
-  border-radius: 2px;
-  background: var(--color-surface);
-  padding: 0 var(--space-6);
-  opacity: 0;
-  animation: ${fadeUp} 520ms ease both;
-  animation-delay: ${(props) => props.$delay ?? 0}ms;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 2px solid var(--blue-light);
+  margin-bottom: var(--space-3);
+`;
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+export const HeaderCell = styled.div`
+  font-family: var(--font-family-base);
+  font-size: 16px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.5px;
+  color: var(--blue-dark);
+  text-align: center;
+`;
+
+export const RankRow = styled.div`
+  display: grid;
+  grid-template-columns: 100px 1fr 120px;
+  align-items: center;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.6);
+  margin-bottom: var(--space-3);
+  transition: background var(--transition-fast);
+  min-height: 70px;
+
+  &:last-of-type {
+    margin-bottom: 0;
   }
 `;
 
-export const RankText = styled.span`
+export const RankCell = styled.span`
   font-family: var(--font-family-base);
-  font-size: 24px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -1px;
+  font-size: 20px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.5px;
   line-height: 1;
-  color: var(--color-text);
+  color: var(--blue-dark);
+  text-align: center;
+`;
+
+export const EmptyText = styled.p`
+  font-family: var(--font-family-base);
+  font-size: 16px;
+  color: var(--blue-dark);
+  opacity: 0.5;
+  padding: var(--space-8) 0;
+  text-align: center;
 `;
 
 export const BackgroundImage = styled.img`
   position: relative;
   z-index: 0;
   width: 100%;
-  height: 980px;
+  height: 700px;
   object-fit: cover;
   display: block;
   opacity: 0.2;

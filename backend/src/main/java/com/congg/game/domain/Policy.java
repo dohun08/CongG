@@ -36,6 +36,9 @@ public class Policy {
     @Column(name = "meaning", nullable = false, columnDefinition = "TEXT")
     private String meaning;
 
+    @Column(name = "detailed_explanation", columnDefinition = "TEXT")
+    private String detailedExplanation;
+
     @Column(name = "operating_profit_change", nullable = false)
     private int operatingProfitChange;
 

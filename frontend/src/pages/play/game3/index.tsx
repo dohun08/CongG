@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { GameTransitionContext } from "@/components/ui/game-transition/context";
+import GameTransitionOverlay from "@/components/ui/game-transition";
 import Button from "@/components/ui/button";
 import {
   INITIAL_BALANCE_STATE,
@@ -14,6 +15,9 @@ import {
   PLAY_GAME3_GAUGE_LABEL,
   PLAY_GAME3_RICE_IMAGE_SRC,
 } from "@/constants/play-game3";
+import { useSaveGameResultMutation, useCreateCommentaryMutation } from "@/services/game";
+import { usePlayerStore } from "@/stores/usePlayerStore";
+import type { GameResultCreateRequest, MiniGameResult, ResultType } from "@/types/api";
 import GameStamp from "@/components/ui/game-stamp";
 import * as S from "./style";
 import * as G from "@/pages/play/game2/style";
@@ -40,10 +44,17 @@ function randomRicePos(barWidth: number) {
 export default function PlayGame3Page() {
   const { transitionTo } = useContext(GameTransitionContext);
   const location = useLocation();
+  const { playerName } = usePlayerStore();
   const balance = useMemo<PlayBalanceState>(
     () => ((location.state ?? INITIAL_BALANCE_STATE) as PlayBalanceState),
     [location.state],
   );
+
+  const { mutate: saveGameResult } = useSaveGameResultMutation();
+  const { mutate: createCommentary, data: commentaryData, isPending: isCommentaryLoading } = useCreateCommentaryMutation();
+  const [gameResultId, setGameResultId] = useState<number | null>(null);
+  const [isLoadingModalOpen, setIsLoadingModalOpen] = useState(false);
+  const year3MiniResultRef = useRef<MiniGameResult>('LOW');
 
   const [barLeft, setBarLeft]           = useState(10);
   const [barWidth, setBarWidth]         = useState(16);
@@ -59,6 +70,7 @@ export default function PlayGame3Page() {
   const [stampResult, setStampResult]       = useState<"clear" | "fail" | null>(null);
 
   const gsRef        = useRef({ barLeft: 10, barVel: 0, ricePos: 60, gauge: 0, harvestCount: 0, t: GAME_DURATION_S, isDown: false, prevTs: 0, done: false });
+
   const rafRef       = useRef(0);
   const endCalledRef = useRef(false);
   const particleId   = useRef(0);
@@ -102,6 +114,7 @@ export default function PlayGame3Page() {
       const score     = count >= SUCCESS_COUNT ? 90 : count >= HIGH_COUNT ? 75 : 20;
       const opDelta   = computeMinigameOperatingDelta(succeeded, score);
       const newBalance = { ...balance, operatingProfit: balance.operatingProfit + opDelta };
+      year3MiniResultRef.current = count >= SUCCESS_COUNT ? 'SUCCESS' : count >= HIGH_COUNT ? 'HIGH' : 'LOW';
       setStampResult(succeeded ? "clear" : "fail");
       window.setTimeout(() => {
         setEndingBalance(newBalance);
@@ -112,15 +125,87 @@ export default function PlayGame3Page() {
 
   useEffect(() => {
     if (!endingBalance) return;
+    
+    // 커튼이 내려올 때 게임 결과 저장 및 해설 생성 시작
+    const sessionId = `session-${Date.now()}`;
+    const playerCoverage = endingBalance.operatingProfit / endingBalance.interestExpense;
+    const isCongWinner = playerCoverage > 3.0;
+    const escapedZombie = playerCoverage >= 1.0;
+    const resultType: ResultType = isCongWinner ? 'WIN' : escapedZombie ? 'DRAW' : 'LOSE';
+    
+    const request: GameResultCreateRequest = {
+      sessionId,
+      playerName: playerName || '익명',
+      resultType,
+      finalIcr: playerCoverage,
+      year1PolicyId: Number(endingBalance.year1PolicyId) || 1,
+      year2PolicyId: Number(endingBalance.year2PolicyId) || 1,
+      year3PolicyId: Number(endingBalance.year3PolicyId) || 1,
+      year1MiniResult: (endingBalance.year1MiniResult ?? 'LOW') as MiniGameResult,
+      year2MiniResult: (endingBalance.year2MiniResult ?? 'LOW') as MiniGameResult,
+      year3MiniResult: year3MiniResultRef.current,
+      year1Icr: endingBalance.year1Icr ?? 0,
+      year2Icr: endingBalance.year2Icr ?? 0,
+      year3Icr: playerCoverage,
+      year1OperatingProfit: 0,
+      year2OperatingProfit: 0,
+      year3OperatingProfit: endingBalance.operatingProfit,
+      year1InterestCost: 0,
+      year2InterestCost: 0,
+      year3InterestCost: endingBalance.interestExpense,
+    };
+
+    saveGameResult(request, {
+      onSuccess: (data) => {
+        setGameResultId(data.gameResultId);
+        
+        // 저장 성공하면 바로 해설 생성 시작
+        createCommentary({ gameResultId: data.gameResultId });
+      },
+      onError: (error) => {
+        console.error('게임 결과 저장 실패:', error);
+      },
+    });
+    
     setCurtainVisible(true);
     const t1 = window.setTimeout(() => setSceneVisible(true), 3200);
     return () => window.clearTimeout(t1);
-  }, [endingBalance]);
+  }, [endingBalance, playerName, saveGameResult, createCommentary]);
 
   const handleGoToResult = () => {
     if (!endingBalance) return;
-    transitionTo("/play/result", { state: endingBalance });
+    
+    // 해설이 아직 로딩 중이면 로딩 모달 표시
+    if (isCommentaryLoading || !commentaryData) {
+      setIsLoadingModalOpen(true);
+      return;
+    }
+    
+    // 해설이 완료되었으면 gameResultId와 함께 결과 페이지로 이동
+    transitionTo("/play/result", { 
+      state: { 
+        ...endingBalance, 
+        gameResultId,
+        commentary: commentaryData?.commentary 
+      } 
+    });
   };
+
+  // 해설 완료되면 자동으로 결과 페이지로 이동
+  useEffect(() => {
+    if (isLoadingModalOpen && commentaryData && !isCommentaryLoading) {
+      setIsLoadingModalOpen(false);
+      if (endingBalance) {
+        transitionTo("/play/result", { 
+          state: { 
+            ...endingBalance, 
+            gameResultId,
+            commentary: commentaryData.commentary 
+          } 
+        });
+      }
+    }
+  }, [isLoadingModalOpen, commentaryData, isCommentaryLoading, endingBalance, gameResultId, transitionTo]);
 
   useEffect(() => {
     const g = gsRef.current;
@@ -266,6 +351,8 @@ export default function PlayGame3Page() {
           )}
         </G.EndingCurtainLayer>
       )}
+
+      <GameTransitionOverlay visible={isLoadingModalOpen} />
     </S.Wrap>
   );
 }
